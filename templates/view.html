@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Profiles | Travel Buddy Finder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: rgb(247, 227, 9);
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .profile-card, .event-card {
+            font-size: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            color: black;
+            width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 6px;
+            font-size: 16px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease-in-out;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .edit-btn { background-color: #4CAF50; color: white; }
+        .chat-btn { background-color: #f39c12; color: white; }
+        .save-btn { background-color: #008CBA; color: white; display: none; }
+        
+a button {
+            background-color: #007BFF;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+            transition: 0.3s;
+        }
+        a button:hover {
+            background-color: #0056b3;
+        }
+
+.profile-card, .event-card {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px; 
+    border-radius: 5px;
+    margin-bottom: 8px; 
+    color: black;
+    width: 90%; 
+    margin-left: auto;
+    margin-right: auto;
+}
+
+    </style>
+    <style>
+        .exit-btn {
+            background-color: red;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px; 
+            cursor: pointer;
+            box-shadow: 2px 2px 5px black; 
+            transition: transform 0.2s ease-in-out;
+        }
+    
+        .exit-btn:hover {
+            transform: scale(1.05);
+            background-color: darkred;
+        }
+    </style>
+    
+    <script>
+        function exitPage() {
+            window.location.href = "exit.html";
+        }
+    </script>
+    
+</head>
+<body>
+    <div class="container">
+        <h2>Recent Added Profiles</h2>
+        <div class="profiles">
+            {% for user in users %}
+                <div class="profile-card" id="profile-{{ user.id }}">
+                    <strong class="username" id="username-{{ user.id }}" contenteditable="false">{{ user.username }} {{ user.surname }}</strong> - 
+                    <span class="place" id="place-{{ user.id }}" contenteditable="false">{{ user.place }}</span><br>
+                    <small class="bio" id="bio-{{ user.id }}" contenteditable="false">{{ user.bio }}</small>
+                    <br>
+
+                    <button class="edit-btn" onclick="editDetails('{{ user.id }}')">Edit</button>
+                    <button class="chat-btn" onclick="chatWithUser('{{ user.email }}')">Chat</button>
+                    <button class="save-btn" id="save-btn-{{ user.id }}" onclick="saveDetails('{{ user.id }}', 'profile')">Save</button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2>Upcoming Events</h2>
+        <div class="events">
+            {% for user in users %}
+                <div class="event-card" id="event-{{ user.id }}">
+                    ✈️ <strong class="event-username" id="event-username-{{ user.id }}">{{ user.username }}</strong> traveling to 
+                    <strong class="event-place" id="event-place-{{ user.id }}">{{ user.place }}</strong> on 
+                    <strong class="event-date" id="event-date-{{ user.id }}">{{ user.travel_date }}</strong>
+                    <br>
+
+                    <a href="{{ url_for('map_view', place=user.place) }}" target="_blank">
+                        <button>View on Map</button>
+                    </a>
+
+                    <button class="edit-btn" onclick="editDetails('{{ user.id }}')">Edit</button>
+                    <button class="chat-btn" onclick="chatWithUser('{{ user.email }}')">Chat</button>
+                    <button class="save-btn" id="save-btn-event-{{ user.id }}" onclick="saveDetails('{{ user.id }}', 'event')">Save</button>
+                   
+
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function chatWithUser(email) {
+            window.location.href = `mailto:${email}`;
+        }
+
+        function editDetails(userId) {
+            let fields = ["username", "place", "bio"];
+            fields.forEach(field => {
+                let profileElement = document.getElementById(`${field}-${userId}`);
+                let eventElement = document.getElementById(`event-${field}-${userId}`);
+                if (profileElement) {
+                    profileElement.contentEditable = true;
+                    profileElement.style.border = "1px solid black";
+                }
+                if (eventElement) {
+                    eventElement.contentEditable = true;
+                    eventElement.style.border = "1px solid black";
+                }
+            });
+            document.getElementById(`save-btn-${userId}`).style.display = "inline-block";
+            document.getElementById(`save-btn-event-${userId}`).style.display = "inline-block";
+        }
+
+        function saveDetails(userId) {
+            let fields = ["username", "place", "bio"];
+            fields.forEach(field => {
+                let profileElement = document.getElementById(`${field}-${userId}`);
+                let eventElement = document.getElementById(`event-${field}-${userId}`);
+                if (profileElement) {
+                    profileElement.contentEditable = false;
+                    profileElement.style.border = "none";
+                }
+                if (eventElement) {
+                    eventElement.contentEditable = false;
+                    eventElement.style.border = "none";
+                    eventElement.innerText = profileElement.innerText; // Sync changes
+                }
+            });
+            document.getElementById(`save-btn-${userId}`).style.display = "none";
+            document.getElementById(`save-btn-event-${userId}`).style.display = "none";
+        }
+    </script>
+   <script>
+    function editDetails(userId) {
+        let fields = ["username", "place", "bio", "event-place", "event-date"];
+        
+        fields.forEach(field => {
+            let element = document.getElementById(`${field}-${userId}`);
+            if (element) {
+                element.contentEditable = true;
+                element.style.border = "1px solid black";
+            }
+        });
+
+        document.getElementById(`save-btn-${userId}`).style.display = "inline-block";
+    }
+
+    function saveDetails(userId) {
+        let updatedData = {
+            id: userId,
+            username: document.getElementById(`username-${userId}`).innerText.trim(),
+            place: document.getElementById(`place-${userId}`).innerText.trim(),
+            bio: document.getElementById(`bio-${userId}`).innerText.trim(),
+            travel_date: document.getElementById(`event-date-${userId}`).innerText.trim()
+        };
+
+        // Send AJAX request
+        fetch('/update_user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(updatedData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert("Profile & Event updated successfully!");
+
+                ["username", "place", "bio", "event-place", "event-date"].forEach(field => {
+                    let element = document.getElementById(`${field}-${userId}`);
+                    if (element) {
+                        element.contentEditable = false;
+                        element.style.border = "none";
+                    }
+                });
+
+                document.getElementById(`save-btn-${userId}`).style.display = "none";
+            } else {
+                alert("Update failed. Try again!");
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    
+</script>
+<button class="exit-btn" onclick="exitPage()">Exit</button>
+
+<script>
+    function exitPage() {
+        window.location.href = "/exit"; 
+    }
+</script>
+
+
+</body>
+</html>
